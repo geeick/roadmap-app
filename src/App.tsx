@@ -27,7 +27,7 @@ const stages = [
   { title: "Follow-up", color: "#9a652d", items: [
     ["Confirm your appointment", "Check when and where your follow-up is scheduled."],
     ["Prepare your questions", "Write down questions about recovery, medications, and returning to usual activities."],
-    ["Share brochure feedback", "Tell us whether this guide was easy to understand. This is not a medical check-in."]
+    ["Review next steps", "Confirm any remaining restrictions and next steps with your surgical team."]
   ] }
 ];
 const storageKey = "mgmt-recovery-demo-v1";
@@ -36,53 +36,44 @@ function load(): Progress {
   try { return JSON.parse(localStorage.getItem(storageKey) || "{}") || {}; } catch { return {}; }
 }
 export default function App() {
-  const [procedure, setProcedure] = useState(procedures[0].id);
+  const [procedure, setProcedure] = useState("");
   const [checks, setChecks] = useState<Progress>(load);
   const [hash, setHash] = useState(location.hash);
-  const [feedback, setFeedback] = useState("");
-  const [submitted, setSubmitted] = useState(false);
   useEffect(() => {
     const change = () => { setHash(location.hash); window.scrollTo(0,0); };
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
   }, []);
   useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(checks)); } catch {} }, [checks]);
-  const selected = procedures.find(p => p.id === procedure)!;
+  const selected = procedures.find(p => p.id === procedure);
+  if (!selected) return <>
+    <div className="banner" style={{background:"#8bd4cb"}} />
+    <form className="auth" onSubmit={e => { e.preventDefault(); const value = new FormData(e.currentTarget).get("procedure"); if (typeof value === "string" && procedures.some(p => p.id === value)) { location.hash = "#/"; setProcedure(value); } }}>
+      <h1>Choose your surgery</h1>
+      <fieldset><legend>Select your procedure</legend>
+        {procedures.map(p => <label key={p.id} className="pick" style={{borderColor:"#277d83"}}><input type="radio" name="procedure" value={p.id} required/><span className="dot" style={{background:"#277d83"}}/>{p.name}</label>)}
+      </fieldset>
+      <button type="submit">View my roadmap</button>
+    </form>
+    </>;
   const d: Diagnosis = { id: selected.id, name: selected.name, subtitle: "Your interactive surgery recovery guide", color: "#8bd4cb",
     steps: stages.map((s, i) => ({ title: s.title, color: s.color, items: s.items.map(([label], j) => ({ label, category: i + "-" + j })) })) };
   const index = Number(hash.match(/^#\/step\/(\d+)$/)?.[1]) - 1;
   const stage = stages[index];
   const key = (i: number,j: number) => procedure + ":" + i + ":" + j;
-  const count = stages.reduce((sum,s,i) => sum + s.items.filter((_,j) => checks[key(i,j)]).length,0);
   return <>
-    <header style={{maxWidth:640,margin:"auto",padding:"20px"}}>
-      <strong style={{color:"#277d83"}}>Recovery Guide · MGMT 160 demo</strong>
-      <p>This educational prototype does not replace your surgeon's instructions. No clinic is monitoring this app.</p>
-      <label>Choose a procedure<br/><select value={procedure} onChange={e => { setProcedure(e.target.value); location.hash = "#/"; }} style={{font:"inherit",padding:12,width:"100%",borderRadius:10}}>
-        {procedures.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-      </select></label>
-      <p>{selected.focus}</p>
-      <p>{count} of 12 topics reviewed</p>
-      <progress value={count} max={12} style={{width:"100%"}} aria-label="Topics reviewed"/>
-    </header>
     {stage ? <main className="roadmap step">
+      <div className="banner" style={{background:d.color}} />
       <a className="back" href="#/">Back to recovery roadmap</a>
-      <h1 style={{color:stage.color}}>{stage.title}</h1>
+      <h1 style={{color:stage.color}}><span className="badge" style={{background:stage.color}}>{index+1}</span>{stage.title}</h1>
+      {index === 2 && <p className="subtitle">{selected.focus}</p>}
+      <p>Follow your surgical team’s instructions for your specific recovery.</p>
       <ul className="items">{stage.items.map(([label,description],j) => <li key={label} style={{borderColor:stage.color,padding:18}}>
         <strong>{label}</strong><p>{description}</p>
         <label><input type="checkbox" checked={!!checks[key(index,j)]} onChange={e => setChecks(old => ({...old,[key(index,j)]:e.target.checked}))}/> Mark as reviewed</label>
       </li>)}</ul>
       {index < stages.length-1 && <p><a href={"#/step/"+(index+2)}>Next stage →</a></p>}
     </main> : <Roadmap d={d}/>}
-    <section className="roadmap">
-      <h2>Brochure feedback</h2>
-      <p>Optional demo feedback about the guide only. Do not enter medical or identifying information.</p>
-      <form onSubmit={e => {e.preventDefault();setSubmitted(true);}}>
-        <label>Was the guide easy to understand? <select required value={feedback} onChange={e => {setFeedback(e.target.value);setSubmitted(false);}}><option value="">Choose</option><option>Yes</option><option>Somewhat</option><option>No</option></select></label>
-        <p><button className="small-action" type="submit">Submit demo feedback</button></p>
-        {submitted && <p role="status">Thank you. This demo does not send feedback to a clinic.</p>}
-      </form>
-      <p>Review progress is saved on this device only. <button className="link" onClick={() => setChecks({})}>Clear progress</button></p>
-    </section>
+    <nav aria-label="Recovery navigation"><a href="#/">Roadmap</a><button type="button" onClick={() => {setProcedure("");location.hash = "#/";}}>Change surgery</button></nav>
   </>;
 }
