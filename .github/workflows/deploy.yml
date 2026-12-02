@@ -1,8 +1,9 @@
-name: Deploy to GitHub Pages
+
+name: Deploy both apps to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, mgmt]
   workflow_dispatch:
 
 permissions:
@@ -20,20 +21,47 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: original
+
+      - uses: actions/checkout@v4
+        with:
+          ref: mgmt
+          path: mgmt
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm install
-      - run: npx vite build
+
+      - name: Build original app
+        working-directory: original
+        run: |
+          npm install
+          npx vite build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Build management app
+        working-directory: mgmt
+        run: |
+          npm install
+          npm run build
+
+      - name: Combine websites
+        run: |
+          mkdir -p original/dist/mgmt
+          cp -R mgmt/dist/. original/dist/mgmt/
+
       - uses: actions/configure-pages@v5
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: original/dist
+
       - id: deployment
         uses: actions/deploy-pages@v4
