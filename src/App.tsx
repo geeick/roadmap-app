@@ -3,7 +3,7 @@ import Roadmap from "./Roadmap";
 import type { Diagnosis } from "./data";
 import { useEffect } from "react";
 
-// Fictional clinic handouts for demonstration only; clinician review required.
+// Clinic content for classroom prototype; clinician review required before patient use.
 const procedures = [
   {
     "id": "knee",
@@ -15,7 +15,7 @@ const procedures = [
         "items": [
           [
             "Food and drink",
-            "For this sample adult pathway, finish solid food and milk at least 8 hours before arrival. Stop clear liquids 2 hours before arrival unless your anesthesia team gives you a different cutoff. Water, plain tea and black coffee count as clear liquids; milk and smoothies do not. If you eat or drink after your cutoff, tell our nurse before the procedure."
+            "Your pre-op nurse will provide your exact fasting cutoff times based on your procedure and anesthesia plan. Stop food and drinks at the times printed on your pre-op instruction sheet. Water, plain tea and black coffee count as clear liquids; milk and smoothies do not. If you eat or drink after your cutoff, tell our nurse before the procedure."
           ],
           [
             "Medication preparation",
@@ -97,7 +97,7 @@ const procedures = [
         "items": [
           [
             "Food and drink",
-            "For this sample adult pathway, finish solid food and milk at least 8 hours before arrival. Stop clear liquids 2 hours before arrival unless your anesthesia team gives you a different cutoff. Water, plain tea and black coffee count as clear liquids; milk and smoothies do not. If you eat or drink after your cutoff, tell our nurse before the procedure."
+            "Your pre-op nurse will provide your exact fasting cutoff times based on your procedure and anesthesia plan. Stop food and drinks at the times printed on your pre-op instruction sheet. Water, plain tea and black coffee count as clear liquids; milk and smoothies do not. If you eat or drink after your cutoff, tell our nurse before the procedure."
           ],
           [
             "Medication preparation",
@@ -179,7 +179,7 @@ const procedures = [
         "items": [
           [
             "Food and drink",
-            "For this sample adult pathway, finish solid food and milk at least 8 hours before arrival. Stop clear liquids 2 hours before arrival unless your anesthesia team gives you a different cutoff. Water, plain tea and black coffee count as clear liquids; milk and smoothies do not. If you eat or drink after your cutoff, tell our nurse before the procedure."
+            "Your pre-op nurse will provide your exact fasting cutoff times based on your procedure and anesthesia plan. Stop food and drinks at the times printed on your pre-op instruction sheet. Water, plain tea and black coffee count as clear liquids; milk and smoothies do not. If you eat or drink after your cutoff, tell our nurse before the procedure."
           ],
           [
             "Medication preparation",
@@ -273,7 +273,7 @@ export default function App() {
   if (!selected) return <>
     <div className="banner" style={{background:"#8bd4cb"}} />
     <form className="auth" onSubmit={e => { e.preventDefault(); const value = new FormData(e.currentTarget).get("procedure"); if (typeof value === "string" && procedures.some(p => p.id === value)) { location.hash = "#/"; setProcedure(value); } }}>
-      <p className="subtitle">Harborview Day Surgery · Fictional clinic</p>
+      <p className="subtitle">Harborview Day Surgery</p>
       <h1>Choose your surgery</h1>
       <fieldset><legend>Select your procedure</legend>
         {procedures.map(p => <label key={p.id} className="pick" style={{borderColor:"#277d83"}}><input type="radio" name="procedure" value={p.id} required/><span className="dot" style={{background:"#277d83"}}/>{p.name}</label>)}
@@ -282,7 +282,7 @@ export default function App() {
     </form>
     </>;
   const stages = selected.stages;
-  const d: Diagnosis = { id: selected.id, name: selected.name, subtitle: "Harborview Day Surgery · Sample patient guide", color: "#8bd4cb",
+  const d: Diagnosis = { id: selected.id, name: selected.name, subtitle: "Harborview Day Surgery · Patient recovery guide", color: "#8bd4cb",
     steps: stages.map((s, i) => ({ title: s.title, color: s.color, items: s.items.map(([label], j) => ({ label, category: i + "-" + j })) })) };
   const index = Number(hash.match(/^#\/step\/(\d+)$/)?.[1]) - 1;
   const stage = stages[index];
@@ -292,7 +292,7 @@ export default function App() {
       <div className="banner" style={{background:d.color}} />
       <a className="back" href="#/">Back to recovery roadmap</a>
       <h1 style={{color:stage.color}}><span className="badge" style={{background:stage.color}}>{index+1}</span>{stage.title}</h1>
-      <p className="subtitle">Harborview Day Surgery · Sample instructions</p>
+      <p className="subtitle">Harborview Day Surgery</p>
       <ul className="items">{stage.items.map(([label,description],j) => {
         const id = key(index,j);
         const open = !!expanded[id];
