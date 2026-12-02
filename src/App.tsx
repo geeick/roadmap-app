@@ -50,7 +50,7 @@ export default function App() {
   const selected = procedures.find(p => p.id === procedure)!;
   const d: Diagnosis = { id: selected.id, name: selected.name, subtitle: "Your interactive surgery recovery guide", color: "#8bd4cb",
     steps: stages.map((s, i) => ({ title: s.title, color: s.color, items: s.items.map(([label], j) => ({ label, category: i + "-" + j })) })) };
-  const index = Number(hash.match(/^#\\/step\\/(\\d+)$/)?.[1]) - 1;
+  const index = Number(hash.match(/^#\/step\/(\d+)$/)?.[1]) - 1;
   const stage = stages[index];
   const key = (i: number,j: number) => procedure + ":" + i + ":" + j;
   const count = stages.reduce((sum,s,i) => sum + s.items.filter((_,j) => checks[key(i,j)]).length,0);
