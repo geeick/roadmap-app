@@ -143,9 +143,8 @@ export default function Roadmap({ d }: { d: Diagnosis }) {
     <main className="roadmap">
       <div className="banner" style={{ background: d.color }} />
       <h1>
-        <span className="light">Road Map After</span>
+        <span className="light">Your recovery roadmap</span>
         <span className="name">{d.name}</span>
-        <span className="light">Diagnosis:</span>
       </h1>
       <p className="subtitle">{d.subtitle}</p>
 
