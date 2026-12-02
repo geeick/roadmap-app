@@ -261,6 +261,8 @@ export default function App() {
   const [procedure, setProcedure] = useState("");
   const [checks, setChecks] = useState<Progress>(load);
   const [hash, setHash] = useState(location.hash);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  useEffect(() => { setExpanded({}); }, [hash, procedure]);
   useEffect(() => {
     const change = () => { setHash(location.hash); window.scrollTo(0,0); };
     window.addEventListener("hashchange", change);
@@ -291,11 +293,22 @@ export default function App() {
       <a className="back" href="#/">Back to recovery roadmap</a>
       <h1 style={{color:stage.color}}><span className="badge" style={{background:stage.color}}>{index+1}</span>{stage.title}</h1>
       <p className="subtitle">Harborview Day Surgery · Sample instructions</p>
-      <p>Demonstration handout, not a prescribed care plan. Your actual discharge orders take priority.</p>
-      <ul className="items">{stage.items.map(([label,description],j) => <li key={label} style={{borderColor:stage.color,padding:18}}>
-        <strong>{label}</strong><p>{description}</p>
-        <label><input type="checkbox" checked={!!checks[key(index,j)]} onChange={e => setChecks(old => ({...old,[key(index,j)]:e.target.checked}))}/> Mark as reviewed</label>
-      </li>)}</ul>
+      <ul className="items">{stage.items.map(([label,description],j) => {
+        const id = key(index,j);
+        const open = !!expanded[id];
+        return <li key={id} style={{borderColor:stage.color}}>
+          <div style={{display:"flex",alignItems:"center",gap:4,paddingRight:18}}>
+            <button type="button" className="item" aria-expanded={open}
+              onClick={() => setExpanded(old => ({...old,[id]:!old[id]}))}>
+              <strong>{label}</strong><span className="chev" aria-hidden="true"/>
+            </button>
+            <input type="checkbox" aria-label={label + " — mark as reviewed"}
+              style={{width:20,height:20,flexShrink:0,accentColor:stage.color,cursor:"pointer"}}
+              checked={!!checks[id]} onChange={e => setChecks(old => ({...old,[id]:e.target.checked}))}/>
+          </div>
+          {open && <p className="hint" style={{lineHeight:1.55,color:"#4a4a4a"}}>{description}</p>}
+        </li>;
+      })}</ul>
       {index < stages.length-1 && <p><a href={"#/step/"+(index+2)}>Next stage →</a></p>}
     </main> : <Roadmap d={d}/>}
     <nav aria-label="Recovery navigation"><a href="#/">Roadmap</a><button type="button" onClick={() => {setProcedure("");location.hash = "#/";}}>Change surgery</button></nav>
