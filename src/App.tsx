@@ -3,34 +3,256 @@ import Roadmap from "./Roadmap";
 import type { Diagnosis } from "./data";
 import { useEffect } from "react";
 
+// Fictional clinic handouts for demonstration only; clinician review required.
 const procedures = [
-  { id: "knee", name: "Knee arthroscopy", focus: "Ask about weight-bearing, crutches, and physical therapy." },
-  { id: "cataract", name: "Cataract surgery", focus: "Review your eye-drop schedule, eye protection, and vision-related restrictions with your clinic." },
-  { id: "hernia", name: "Hernia repair", focus: "Ask about lifting restrictions, incision care, and returning to work." },
+  {
+    "id": "knee",
+    "name": "Knee arthroscopy",
+    "stages": [
+      {
+        "title": "Before surgery",
+        "color": "#277d83",
+        "items": [
+          [
+            "Food and drink",
+            "For this sample adult pathway, finish solid food and milk at least 8 hours before arrival. Stop clear liquids 2 hours before arrival unless your anesthesia team gives you a different cutoff. Water, plain tea and black coffee count as clear liquids; milk and smoothies do not. If you eat or drink after your cutoff, tell our nurse before the procedure."
+          ],
+          [
+            "Medication preparation",
+            "Bring a list of prescriptions, supplements and allergies. Our pre-op nurse must confirm any changes to blood thinners, diabetes medicines or other prescriptions. Do not stop them on your own."
+          ],
+          [
+            "Check-in and transportation",
+            "Bring photo ID, insurance card and your medication list to the reception desk. Arrange an adult to drive you home and stay with you if you receive sedation. Wear loose clothing and leave valuables at home."
+          ],
+          [
+            "Prepare your knee recovery area",
+            "Clear rugs and cords from your walking route. Set up a chair with room to elevate your leg, a wrapped cold pack and your prescribed walking aid. Bring crutches if our team has already fitted them."
+          ]
+        ]
+      },
+      {
+        "title": "Discharge day",
+        "color": "#3979a8",
+        "items": [
+          [
+            "Walking out safely",
+            "Before leaving, practice using your crutches with our nurse. Your weight-bearing status depends on whether we repaired tissue or only removed damaged tissue; use the status printed on your discharge sheet."
+          ],
+          [
+            "Pain and swelling",
+            "Rest with your leg supported and use a cold pack wrapped in a towel for up to 20 minutes at a time if permitted. Take only the medicines and doses listed on your prescription."
+          ],
+          [
+            "Protect the dressing",
+            "Keep the knee dressing clean and dry. Leave it in place until the removal time recorded by our nurse."
+          ]
+        ]
+      },
+      {
+        "title": "Recovering at home",
+        "color": "#7659a0",
+        "items": [
+          [
+            "Incision care",
+            "Wash hands before touching the dressing. Do not soak the knee or pick at sutures. Once dressing removal is authorized, check for spreading redness, drainage or increasing swelling."
+          ],
+          [
+            "Walking and exercises",
+            "Use your prescribed crutches and brace. Perform only the exercises taught by our physiotherapist; avoid twisting, running and squatting until cleared."
+          ],
+          [
+            "When to seek help",
+            "Contact the surgical team promptly for increasing redness, fever, drainage, new calf pain or swelling, or uncontrolled pain. Call 911 for chest pain or trouble breathing."
+          ]
+        ]
+      },
+      {
+        "title": "Follow-up",
+        "color": "#9a652d",
+        "items": [
+          [
+            "First postoperative visit",
+            "Bring your discharge sheet and medication list. We will inspect the incisions, assess swelling and review the walking restrictions. Use the appointment date on your discharge sheet."
+          ],
+          [
+            "Physical therapy",
+            "Bring the exercise handout and your brace or crutches to therapy. Your therapist will progress motion and strength according to the operation performed."
+          ],
+          [
+            "Return to daily activities",
+            "Do not drive until cleared and able to control the vehicle safely. Discuss stairs, work duties and sports at your follow-up."
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cataract",
+    "name": "Cataract surgery",
+    "stages": [
+      {
+        "title": "Before surgery",
+        "color": "#277d83",
+        "items": [
+          [
+            "Food and drink",
+            "For this sample adult pathway, finish solid food and milk at least 8 hours before arrival. Stop clear liquids 2 hours before arrival unless your anesthesia team gives you a different cutoff. Water, plain tea and black coffee count as clear liquids; milk and smoothies do not. If you eat or drink after your cutoff, tell our nurse before the procedure."
+          ],
+          [
+            "Medication preparation",
+            "Bring a list of prescriptions, supplements and allergies. Our pre-op nurse must confirm any changes to blood thinners, diabetes medicines or other prescriptions. Do not stop them on your own."
+          ],
+          [
+            "Check-in and transportation",
+            "Bring photo ID, insurance card and your medication list to the reception desk. Arrange an adult to drive you home and stay with you if you receive sedation. Wear loose clothing and leave valuables at home."
+          ],
+          [
+            "Prepare your eye",
+            "On surgery morning, leave contact lenses, eye makeup and facial creams off. Bring your glasses and any prescribed eye drops."
+          ]
+        ]
+      },
+      {
+        "title": "Discharge day",
+        "color": "#3979a8",
+        "items": [
+          [
+            "Protect the operated eye",
+            "Keep the protective shield in place for the period printed on your discharge sheet. Do not rub or press the eye."
+          ],
+          [
+            "Use prescribed eye drops",
+            "Wash hands, tilt your head back and pull down the lower eyelid. Place the prescribed drop into the pocket without touching the bottle tip to your eye. Follow the printed medication schedule."
+          ],
+          [
+            "Travel home",
+            "Your vision may be blurry after surgery. Have your escort take you home; do not drive yourself."
+          ]
+        ]
+      },
+      {
+        "title": "Recovering at home",
+        "color": "#7659a0",
+        "items": [
+          [
+            "Keep the eye clean",
+            "Avoid getting soap or shampoo directly into the operated eye. Do not rub it or swim until cleared. Wear the shield while sleeping for the duration specified by our ophthalmologist."
+          ],
+          [
+            "Daily activity",
+            "Reading and watching television are fine if comfortable. Avoid strenuous lifting or activities that risk hitting the eye until cleared."
+          ],
+          [
+            "Urgent eye symptoms",
+            "Contact the ophthalmology team immediately for worsening eye pain, sudden loss of vision, new flashes, many new floaters or a curtain across your vision. Seek emergency eye care if you cannot reach the team."
+          ]
+        ]
+      },
+      {
+        "title": "Follow-up",
+        "color": "#9a652d",
+        "items": [
+          [
+            "Eye examination",
+            "Attend the postoperative appointment listed on your discharge sheet. Bring every eye-drop bottle so our team can verify the regimen."
+          ],
+          [
+            "Medication schedule",
+            "Continue the prescribed drops until our ophthalmologist changes or stops them. Do not reuse another person's drops."
+          ],
+          [
+            "Glasses and driving",
+            "Wait for clearance before driving. We will assess healing and tell you when to arrange a new glasses prescription."
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hernia",
+    "name": "Inguinal hernia repair",
+    "stages": [
+      {
+        "title": "Before surgery",
+        "color": "#277d83",
+        "items": [
+          [
+            "Food and drink",
+            "For this sample adult pathway, finish solid food and milk at least 8 hours before arrival. Stop clear liquids 2 hours before arrival unless your anesthesia team gives you a different cutoff. Water, plain tea and black coffee count as clear liquids; milk and smoothies do not. If you eat or drink after your cutoff, tell our nurse before the procedure."
+          ],
+          [
+            "Medication preparation",
+            "Bring a list of prescriptions, supplements and allergies. Our pre-op nurse must confirm any changes to blood thinners, diabetes medicines or other prescriptions. Do not stop them on your own."
+          ],
+          [
+            "Check-in and transportation",
+            "Bring photo ID, insurance card and your medication list to the reception desk. Arrange an adult to drive you home and stay with you if you receive sedation. Wear loose clothing and leave valuables at home."
+          ],
+          [
+            "Prepare your home",
+            "Place frequently used items at waist height. Arrange help with groceries, laundry and lifting children or pets during early recovery."
+          ]
+        ]
+      },
+      {
+        "title": "Discharge day",
+        "color": "#3979a8",
+        "items": [
+          [
+            "Getting up safely",
+            "Roll onto your side, lower your legs and push up using your arms. Take short assisted walks once our nurse clears you."
+          ],
+          [
+            "Pain and meals",
+            "Use your prescribed pain plan. Start with small amounts of food and fluids as tolerated after anesthesia, unless you were given a different diet."
+          ],
+          [
+            "Incision protection",
+            "Leave the dressing or skin adhesive in place as directed on your discharge sheet. Do not peel the adhesive or apply ointment unless prescribed."
+          ]
+        ]
+      },
+      {
+        "title": "Recovering at home",
+        "color": "#7659a0",
+        "items": [
+          [
+            "Wound care",
+            "Wash hands before handling the incision. When showering is authorized, let water run gently over the area and pat dry. Avoid soaking until the wound has healed and you have clearance."
+          ],
+          [
+            "Walking and lifting",
+            "Take short gentle walks and increase them as comfortable. Avoid heavy lifting and straining until your surgeon clears you; arrange help with heavy household tasks."
+          ],
+          [
+            "Bowel care and warning signs",
+            "Drink fluids if permitted and eat fiber as tolerated. Follow any prescribed bowel regimen. Contact the surgical team for persistent vomiting, worsening abdominal pain, fever, spreading redness, drainage or inability to urinate. Call 911 for severe breathing trouble or chest pain."
+          ]
+        ]
+      },
+      {
+        "title": "Follow-up",
+        "color": "#9a652d",
+        "items": [
+          [
+            "Postoperative examination",
+            "Attend the date printed on your discharge sheet. We will examine the wound and check pain, swelling and bowel function."
+          ],
+          [
+            "Work and exercise",
+            "Discuss your job's lifting requirements at follow-up. Do not resume heavy lifting or strenuous exercise before clearance."
+          ],
+          [
+            "Longer-term recovery",
+            "Report a new bulge, worsening discomfort or persistent swelling to our surgical team. Continue gradually increasing activity within your restrictions."
+          ]
+        ]
+      }
+    ]
+  }
 ];
-const stages = [
-  { title: "Before surgery", color: "#277d83", items: [
-    ["Confirm your instructions", "Review your clinic's fasting and medication instructions. Ask before changing any medication."],
-    ["Arrange your ride", "Confirm transportation and whether someone needs to stay with you."],
-    ["Prepare your home", "Gather the supplies recommended by your clinic and keep contact information accessible."]
-  ] },
-  { title: "Discharge day", color: "#3979a8", items: [
-    ["Review your discharge plan", "Ask your care team to explain your written instructions and any restrictions."],
-    ["Understand your medications", "Confirm the prescribed dose, schedule, and whom to call with questions."],
-    ["Know who to contact", "Save your clinic's daytime and after-hours contact information."]
-  ] },
-  { title: "Recovering at home", color: "#7659a0", items: [
-    ["Care for the surgical site", "Follow the dressing, bathing, or eye-care instructions provided by your surgical team."],
-    ["Activity and rest", "Follow your specific activity restrictions and ask before increasing activity."],
-    ["Recognize warning signs", "Review the warning signs listed in your discharge paperwork. For severe breathing difficulty, chest pain, or another emergency, call 911."]
-  ] },
-  { title: "Follow-up", color: "#9a652d", items: [
-    ["Confirm your appointment", "Check when and where your follow-up is scheduled."],
-    ["Prepare your questions", "Write down questions about recovery, medications, and returning to usual activities."],
-    ["Review next steps", "Confirm any remaining restrictions and next steps with your surgical team."]
-  ] }
-];
-const storageKey = "mgmt-recovery-demo-v1";
+const storageKey = "mgmt-recovery-demo-v2";
 type Progress = Record<string, boolean>;
 function load(): Progress {
   try { return JSON.parse(localStorage.getItem(storageKey) || "{}") || {}; } catch { return {}; }
@@ -49,6 +271,7 @@ export default function App() {
   if (!selected) return <>
     <div className="banner" style={{background:"#8bd4cb"}} />
     <form className="auth" onSubmit={e => { e.preventDefault(); const value = new FormData(e.currentTarget).get("procedure"); if (typeof value === "string" && procedures.some(p => p.id === value)) { location.hash = "#/"; setProcedure(value); } }}>
+      <p className="subtitle">Harborview Day Surgery · Fictional clinic</p>
       <h1>Choose your surgery</h1>
       <fieldset><legend>Select your procedure</legend>
         {procedures.map(p => <label key={p.id} className="pick" style={{borderColor:"#277d83"}}><input type="radio" name="procedure" value={p.id} required/><span className="dot" style={{background:"#277d83"}}/>{p.name}</label>)}
@@ -56,7 +279,8 @@ export default function App() {
       <button type="submit">View my roadmap</button>
     </form>
     </>;
-  const d: Diagnosis = { id: selected.id, name: selected.name, subtitle: "Your interactive surgery recovery guide", color: "#8bd4cb",
+  const stages = selected.stages;
+  const d: Diagnosis = { id: selected.id, name: selected.name, subtitle: "Harborview Day Surgery · Sample patient guide", color: "#8bd4cb",
     steps: stages.map((s, i) => ({ title: s.title, color: s.color, items: s.items.map(([label], j) => ({ label, category: i + "-" + j })) })) };
   const index = Number(hash.match(/^#\/step\/(\d+)$/)?.[1]) - 1;
   const stage = stages[index];
@@ -66,8 +290,8 @@ export default function App() {
       <div className="banner" style={{background:d.color}} />
       <a className="back" href="#/">Back to recovery roadmap</a>
       <h1 style={{color:stage.color}}><span className="badge" style={{background:stage.color}}>{index+1}</span>{stage.title}</h1>
-      {index === 2 && <p className="subtitle">{selected.focus}</p>}
-      <p>Follow your surgical team’s instructions for your specific recovery.</p>
+      <p className="subtitle">Harborview Day Surgery · Sample instructions</p>
+      <p>Demonstration handout, not a prescribed care plan. Your actual discharge orders take priority.</p>
       <ul className="items">{stage.items.map(([label,description],j) => <li key={label} style={{borderColor:stage.color,padding:18}}>
         <strong>{label}</strong><p>{description}</p>
         <label><input type="checkbox" checked={!!checks[key(index,j)]} onChange={e => setChecks(old => ({...old,[key(index,j)]:e.target.checked}))}/> Mark as reviewed</label>
